@@ -27,7 +27,7 @@ You need Python 3.12+ and Docker.
 
 ```bash
 # 1. Start Postgres (from the repo root)
-cp .env.example .env            # then edit the values if you like
+cp .env.example .env            # then change the password
 docker compose up -d db
 
 # 2. Create a virtual environment and install the API with its dev tools
