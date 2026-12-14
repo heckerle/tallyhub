@@ -1,12 +1,4 @@
-"""Entry point: creates the FastAPI app.
-
-Run it locally with:  uvicorn app.main:app --reload
-("app.main" is this file, ":app" is the variable below, --reload restarts on save.)
-
-FastAPI generates OpenAPI docs from the code automatically:
-  http://localhost:8000/docs   interactive Swagger UI
-  http://localhost:8000/redoc  read-only reference
-"""
+"""FastAPI application entry point. Run with `uvicorn app.main:app`."""
 
 from fastapi import FastAPI
 

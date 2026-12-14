@@ -1,23 +1,19 @@
-# pyproject.toml is the one config file for a modern Python project:
-# what the project is, which packages it needs, and settings for its tools.
-
 [project]
 name = "tallyhub-api"
 version = "0.1.0"
-description = "TallyHub personal finance API (Project 1 of the Side Project Sprint)"
+description = "TallyHub personal finance API"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.168",          # the web framework: routing, validation, OpenAPI docs
-    "uvicorn[standard]>=0.56", # the server that actually runs the app
-    "pydantic-settings>=2.16", # reads settings from environment variables and .env
+    "fastapi>=0.168",
+    "uvicorn[standard]>=0.56",
+    "pydantic-settings>=2.16",
 ]
 
 [project.optional-dependencies]
-# Only needed while developing: install with  pip install -e ".[dev]"
 dev = [
-    "pytest>=9.2", # test runner
-    "httpx2>=2.18", # HTTP client that FastAPI's TestClient is built on
-    "ruff>=0.17",  # linter + formatter
+    "pytest>=9.2",
+    "httpx2>=2.18", # Starlette's TestClient deprecated httpx in favour of httpx2
+    "ruff>=0.17",
 ]
 
 [build-system]
@@ -29,12 +25,11 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."] # lets tests do `from app.main import app`
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-# E/F: classic errors, I: import sorting, UP: modern syntax, B: likely bugs
 select = ["E", "F", "I", "UP", "B"]
