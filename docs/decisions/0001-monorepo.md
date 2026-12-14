@@ -5,7 +5,7 @@
 
 ## Context
 
-The sprint builds one system, TallyHub, in six layers: an API, AWS deployment,
+The roadmap builds one system, TallyHub, in six layers: an API, AWS deployment,
 ERP integration on Azure, Kubernetes and observability, AI search, and security
 hardening. Each layer builds on the ones before it. For example, the AWS pipeline
 deploys the API, and the Helm charts run it.
