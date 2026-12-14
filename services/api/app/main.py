@@ -11,6 +11,7 @@ FastAPI generates OpenAPI docs from the code automatically:
 from fastapi import FastAPI
 
 from app.config import get_settings
+from app.routers import health
 
 settings = get_settings()
 
@@ -20,6 +21,4 @@ app = FastAPI(
     description="Personal finance API: accounts, transactions and net-worth snapshots.",
 )
 
-# Routers get plugged in here, e.g.:
-#   from app.routers import health
-#   app.include_router(health.router)
+app.include_router(health.router)
