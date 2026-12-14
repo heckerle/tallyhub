@@ -1,9 +1,4 @@
-# Docker Compose runs the containers TallyHub needs for local development.
-# Start:  docker compose up -d db     Stop:  docker compose down
-# Wipe the data too:  docker compose down -v
-#
-# Values like ${POSTGRES_USER} come from the .env file next to this one
-# (copy .env.example to .env first). The ":-tallyhub" part is a fallback default.
+# Local development services. Values come from .env (see .env.example).
 
 services:
   db:
@@ -15,13 +10,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tallyhub}
       POSTGRES_DB: ${POSTGRES_DB:-tallyhub}
     ports:
-      # host:container, so the API on your laptop reaches it at localhost:5432
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      # A named volume keeps the data when the container is removed or restarted.
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      # Docker runs this every 5s; the container is "healthy" once Postgres accepts connections.
+      # Lets `docker compose up --wait` and dependent services wait until Postgres accepts connections.
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s

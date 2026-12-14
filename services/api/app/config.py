@@ -1,10 +1,4 @@
-"""App settings, read from environment variables.
-
-We never hard-code things like database passwords. pydantic-settings looks for
-each field below as an environment variable (DATABASE_URL, APP_NAME, ...) and,
-for local development, also in a .env file. If a value is missing it uses the
-default here; if a value has the wrong type it fails at startup, not mid-request.
-"""
+"""Application settings, loaded from environment variables (and `.env` locally)."""
 
 from functools import lru_cache
 
@@ -16,11 +10,11 @@ class Settings(BaseSettings):
 
     app_name: str = "TallyHub API"
     environment: str = "local"
-    # Not used yet: SQLAlchemy will read this when we add the database layer.
+    # Reserved for the database layer; not read anywhere yet.
     database_url: str = "postgresql+psycopg://tallyhub:tallyhub@localhost:5432/tallyhub"
 
 
 @lru_cache
 def get_settings() -> Settings:
-    """Build Settings once and reuse it (lru_cache remembers the result)."""
+    # Cached so the environment is parsed once per process.
     return Settings()

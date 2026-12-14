@@ -2,7 +2,7 @@
 
 A personal finance REST API: accounts, transactions and net-worth snapshots, with
 JWT login. Built with FastAPI and Postgres. This is Project 1 of the
-[Side Project Sprint](../../docs/plan.md); ship date Dec 20, 2026.
+[TallyHub roadmap](../../docs/plan.md); ship date Dec 20, 2026.
 
 ## Status
 

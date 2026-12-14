@@ -1,7 +1,7 @@
-# TallyHub: Side Project Sprint (Dec 14, 2026 to Feb 28, 2027)
+# TallyHub (Dec 14, 2026 to Feb 28, 2027)
 
 One system built in six layers, one per project, covering APIs, AWS, Azure, ERP integration,
-Kubernetes, observability, AI, and DevSecOps. Full plan: `docs/plan.md`.
+Kubernetes, observability, AI, and DevSecOps. Roadmap: `docs/plan.md`.
 
 ## Current project
 <!-- Update this block when a project ships. -->
@@ -51,4 +51,3 @@ docs/          plan.md, architecture diagrams, decisions/ (short ADRs)
 1. Works end to end (deployed or runnable with one command).
 2. README with an architecture diagram and screenshots.
 3. Tests pass in CI.
-4. Build-in-public post drafted.
