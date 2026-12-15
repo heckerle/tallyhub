@@ -6,8 +6,8 @@ JWT login. Built with FastAPI and Postgres. This is Project 1 of the
 
 ## Status
 
-`/health` is live. The database layer (SQLAlchemy + Alembic) is in progress; next up
-are JWT login and CRUD endpoints for accounts, transactions and net-worth snapshots.
+`/health` is live, and the database schema (users, accounts, transactions, net-worth
+snapshots) is managed by Alembic migrations. Next up are JWT login and CRUD endpoints.
 See [ADR 0002](../../docs/decisions/0002-database-access.md) for the database design choices.
 
 ## Layout
