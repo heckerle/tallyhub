@@ -7,6 +7,9 @@ dependencies = [
     "fastapi>=0.168",
     "uvicorn[standard]>=0.56",
     "pydantic-settings>=2.16",
+    "sqlalchemy>=2.1",
+    "psycopg[binary]>=3.3",
+    "alembic>=1.20",
 ]
 
 [project.optional-dependencies]
@@ -33,3 +36,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
