@@ -7,7 +7,8 @@ JWT login. Built with FastAPI and Postgres. This is Project 1 of the
 ## Status
 
 `/health` is live, and the database schema (users, accounts, transactions, net-worth
-snapshots) is managed by Alembic migrations. Next up are JWT login and CRUD endpoints.
+snapshots) is managed by Alembic migrations. JWT login (register, login, current user)
+is in progress, followed by CRUD endpoints.
 See [ADR 0002](../../docs/decisions/0002-database-access.md) for the database design choices.
 
 ## Layout
@@ -19,6 +20,9 @@ services/api/
 │   ├── config.py      settings read from environment variables
 │   ├── db.py          SQLAlchemy engine, sessions and the model base class
 │   ├── models.py      ORM models (one class per table)
+│   ├── schemas.py     Pydantic request and response models
+│   ├── security.py    password hashing and JWT access tokens
+│   ├── deps.py        shared dependencies (auth scheme, current user)
 │   └── routers/       one module per group of endpoints
 ├── migrations/        Alembic environment and versioned migration scripts
 ├── tests/             pytest tests
@@ -69,9 +73,12 @@ changes (renames, for example) and generates a drop plus an add instead.
 
 ```bash
 cd services/api
-pytest                          # run the tests
+pytest                          # run the tests (needs Postgres running)
 ruff check . && ruff format .   # lint, then format
 ```
+
+Tests create and use a separate `<database>_test` database (for example `tallyhub_test`),
+and roll back every test's changes, so they never touch development data.
 
 ## v2 list
 
@@ -79,3 +86,4 @@ Ideas that are out of scope for the Dec 20 ship date go here.
 
 - Rate limiting
 - CSV import endpoint
+- Refresh tokens and token revocation (see ADR 0003)
