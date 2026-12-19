@@ -6,11 +6,11 @@ JWT login. Built with FastAPI and Postgres. This is Project 1 of the
 
 ## Status
 
-`/health` is live, and the database schema (users, accounts, transactions, net-worth
-snapshots) is managed by Alembic migrations. JWT login is live (see below). CRUD endpoints
-for accounts, transactions and snapshots are next.
-See [ADR 0002](../../docs/decisions/0002-database-access.md) for the database design choices
-and [ADR 0003](../../docs/decisions/0003-authentication.md) for authentication.
+The MVP endpoints are live: JWT login, and CRUD for accounts, transactions and net-worth
+snapshots, each scoped to the logged-in user. The schema is managed by Alembic migrations.
+Design notes: [ADR 0002](../../docs/decisions/0002-database-access.md) (database),
+[ADR 0003](../../docs/decisions/0003-authentication.md) (authentication) and
+[ADR 0004](../../docs/decisions/0004-resource-design.md) (resource design).
 
 ## Authentication
 
@@ -31,6 +31,35 @@ curl localhost:8000/auth/me -H "Authorization: Bearer $TOKEN"
 In Swagger UI (`/docs`), use **Authorize** to log in once for every protected endpoint.
 Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (default 30).
 
+## Finance endpoints
+
+Every endpoint below needs a bearer token and only ever sees the caller's own data.
+Another user's resource returns 404, the same as one that doesn't exist.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/accounts` | Create an account: `name`, `type` (checking, savings, credit, investment, cash), `currency` (default `USD`) |
+| GET | `/accounts` | List accounts |
+| GET, PATCH, DELETE | `/accounts/{id}` | Read, partly update or delete an account (deleting removes its transactions) |
+| POST | `/accounts/{id}/transactions` | Add a transaction: `amount`, `description`, `occurred_on`, optional `category` |
+| GET | `/accounts/{id}/transactions` | List newest first. Query: `start`, `end` (inclusive dates), `limit` (1 to 200, default 50), `offset` |
+| GET, PATCH, DELETE | `/accounts/{id}/transactions/{tid}` | Read, partly update or delete a transaction |
+| POST | `/snapshots` | Record net worth on `as_of` (default today): the sum of all transactions up to that date. 409 if one exists for that date |
+| GET | `/snapshots` | List snapshots, oldest first |
+| DELETE | `/snapshots/{id}` | Delete a snapshot |
+
+Amounts are signed decimals with two places, sent and returned as JSON strings
+(`"-42.50"`) so they never pass through binary floats. Negative means money out.
+
+```bash
+AUTH="Authorization: Bearer $TOKEN"
+ACCOUNT=$(curl -s -X POST localhost:8000/accounts -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"name": "Checking", "type": "checking"}' | python -c "import sys, json; print(json.load(sys.stdin)['id'])")
+curl -X POST localhost:8000/accounts/$ACCOUNT/transactions -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"amount": "2500.00", "description": "Paycheck", "occurred_on": "2026-12-15"}'
+curl -X POST localhost:8000/snapshots -H "$AUTH" -H "Content-Type: application/json" -d '{}'
+```
+
 ## Layout
 
 ```
@@ -42,8 +71,8 @@ services/api/
 │   ├── models.py      ORM models (one class per table)
 │   ├── schemas.py     Pydantic request and response models
 │   ├── security.py    password hashing and JWT access tokens
-│   ├── deps.py        shared dependencies (auth scheme, current user)
-│   └── routers/       one module per group of endpoints
+│   ├── deps.py        shared dependencies (database session, current user)
+│   └── routers/       one module per resource: auth, accounts, transactions, snapshots
 ├── migrations/        Alembic environment and versioned migration scripts
 ├── tests/             pytest tests
 ├── alembic.ini        Alembic configuration
@@ -108,3 +137,5 @@ Ideas that are out of scope for the Dec 20 ship date go here.
 - CSV import endpoint
 - Refresh tokens and token revocation (see ADR 0003)
 - Constant-time login for unknown emails (hash a dummy password so response timing doesn't reveal which emails exist)
+- Opening balances and multi-currency net worth (see ADR 0004)
+- Cursor pagination and pagination for accounts and snapshots
