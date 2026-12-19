@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 
 from app.config import get_settings
-from app.routers import accounts, auth, health
+from app.routers import accounts, auth, health, snapshots, transactions
 
 settings = get_settings()
 
@@ -16,3 +16,5 @@ app = FastAPI(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(accounts.router)
+app.include_router(transactions.router)
+app.include_router(snapshots.router)
