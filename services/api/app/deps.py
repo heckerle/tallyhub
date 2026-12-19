@@ -13,10 +13,12 @@ from app.security import decode_access_token
 # tokenUrl points Swagger UI's "Authorize" button at the login endpoint.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
+DbSession = Annotated[Session, Depends(get_db)]
+
 
 def get_current_user(
     token: Annotated[str, Depends(oauth2_scheme)],
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSession,
 ) -> User:
     """Return the user the bearer token belongs to, or reject the request with 401."""
     credentials_error = HTTPException(
