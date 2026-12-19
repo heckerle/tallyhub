@@ -7,9 +7,29 @@ JWT login. Built with FastAPI and Postgres. This is Project 1 of the
 ## Status
 
 `/health` is live, and the database schema (users, accounts, transactions, net-worth
-snapshots) is managed by Alembic migrations. JWT login (register, login, current user)
-is in progress, followed by CRUD endpoints.
-See [ADR 0002](../../docs/decisions/0002-database-access.md) for the database design choices.
+snapshots) is managed by Alembic migrations. JWT login is live (see below). CRUD endpoints
+for accounts, transactions and snapshots are next.
+See [ADR 0002](../../docs/decisions/0002-database-access.md) for the database design choices
+and [ADR 0003](../../docs/decisions/0003-authentication.md) for authentication.
+
+## Authentication
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/auth/register` | none | JSON `{"email", "password"}` (8 to 72 chars). 201, or 409 if the email is taken |
+| POST | `/auth/login` | none | Form fields `username` (email) and `password`. Returns a bearer token |
+| GET | `/auth/me` | bearer | The current user |
+
+```bash
+curl -X POST localhost:8000/auth/register -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "correct-horse"}'
+TOKEN=$(curl -s -X POST localhost:8000/auth/login \
+  -d "username=user@example.com&password=correct-horse" | python -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+curl localhost:8000/auth/me -H "Authorization: Bearer $TOKEN"
+```
+
+In Swagger UI (`/docs`), use **Authorize** to log in once for every protected endpoint.
+Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (default 30).
 
 ## Layout
 
@@ -87,3 +107,4 @@ Ideas that are out of scope for the Dec 20 ship date go here.
 - Rate limiting
 - CSV import endpoint
 - Refresh tokens and token revocation (see ADR 0003)
+- Constant-time login for unknown emails (hash a dummy password so response timing doesn't reveal which emails exist)
