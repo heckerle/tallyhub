@@ -6,10 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
-from app.db import get_db
-from app.deps import CurrentUser
+from app.deps import CurrentUser, DbSession
 from app.models import User
 from app.schemas import Token, UserCreate, UserRead
 from app.security import create_access_token, hash_password, verify_password
@@ -18,7 +16,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-def register(body: UserCreate, db: Annotated[Session, Depends(get_db)]) -> User:
+def register(body: UserCreate, db: DbSession) -> User:
     user = User(email=body.email.lower(), hashed_password=hash_password(body.password))
     db.add(user)
     try:
@@ -35,7 +33,7 @@ def register(body: UserCreate, db: Annotated[Session, Depends(get_db)]) -> User:
 @router.post("/login", response_model=Token)
 def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSession,
 ) -> Token:
     user = db.scalar(select(User).where(User.email == form.username.lower()))
     # One message for both cases, so the response doesn't reveal which emails have accounts.

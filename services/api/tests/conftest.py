@@ -60,3 +60,22 @@ def client(db: Session) -> Iterator[TestClient]:
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+def _auth_headers(client: TestClient, email: str) -> dict[str, str]:
+    password = "test-password"
+    client.post("/auth/register", json={"email": email, "password": password})
+    token = client.post("/auth/login", data={"username": email, "password": password}).json()
+    return {"Authorization": f"Bearer {token['access_token']}"}
+
+
+@pytest.fixture
+def auth_headers(client: TestClient) -> dict[str, str]:
+    """Headers for a logged-in user."""
+    return _auth_headers(client, "user@example.com")
+
+
+@pytest.fixture
+def other_auth_headers(client: TestClient) -> dict[str, str]:
+    """Headers for a second user, for checking that users can't see each other's data."""
+    return _auth_headers(client, "other@example.com")
