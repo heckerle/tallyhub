@@ -1,12 +1,14 @@
 # TallyHub API
 
+[![API](https://github.com/heckerle/tallyhub/actions/workflows/api.yml/badge.svg)](https://github.com/heckerle/tallyhub/actions/workflows/api.yml)
+
 A personal finance REST API: accounts, transactions and net-worth snapshots, with
 JWT login. Built with FastAPI and Postgres. This is Project 1 of the
 [TallyHub roadmap](../../docs/plan.md); ship date Dec 20, 2026.
 
 ## Status
 
-The MVP endpoints are live: JWT login, and CRUD for accounts, transactions and net-worth
+Shipped Dec 20, 2026. The MVP endpoints are live: JWT login, and CRUD for accounts, transactions and net-worth
 snapshots, each scoped to the logged-in user. The schema is managed by Alembic migrations.
 Design notes: [ADR 0002](../../docs/decisions/0002-database-access.md) (database),
 [ADR 0003](../../docs/decisions/0003-authentication.md) (authentication) and
@@ -178,6 +180,10 @@ ruff check . && ruff format .   # lint, then format
 
 Tests create and use a separate `<database>_test` database (for example `tallyhub_test`),
 and roll back every test's changes, so they never touch development data.
+
+CI ([`.github/workflows/api.yml`](../../.github/workflows/api.yml)) runs lint, the
+migrations against an empty Postgres 17 and the full test suite on every pull request
+that touches `services/api/`, and on every push to `main`.
 
 ## v2 list
 
