@@ -12,6 +12,56 @@ Design notes: [ADR 0002](../../docs/decisions/0002-database-access.md) (database
 [ADR 0003](../../docs/decisions/0003-authentication.md) (authentication) and
 [ADR 0004](../../docs/decisions/0004-resource-design.md) (resource design).
 
+## Architecture
+
+```mermaid
+flowchart LR
+    client["Client<br/>(curl, Swagger UI, apps)"]
+
+    subgraph api["FastAPI app (uvicorn)"]
+        direction TB
+        routers["Routers<br/>auth · accounts · transactions · snapshots"]
+        deps["Dependencies<br/>CurrentUser · DbSession"]
+        security["security.py<br/>Argon2 hashing · JWT sign/verify"]
+        schemas["Pydantic schemas<br/>request validation · responses"]
+        orm["SQLAlchemy models"]
+        routers --> deps
+        routers --> schemas
+        deps --> security
+        routers --> orm
+    end
+
+    db[("Postgres 17<br/>users · accounts ·<br/>transactions · snapshots")]
+    alembic["Alembic migrations"]
+
+    client -- "HTTPS + Bearer JWT" --> routers
+    orm --> db
+    alembic -- "schema changes" --> db
+```
+
+A request arrives at a router. Pydantic validates its body, and the `CurrentUser`
+dependency verifies the bearer token and loads the user. Each query is then filtered
+to that user before it reaches Postgres through SQLAlchemy. Alembic owns the schema;
+the app never creates tables itself.
+
+## Screenshots
+
+Every endpoint, grouped by resource, in the generated OpenAPI docs at `/docs`:
+
+![Swagger UI endpoint list](docs/screenshots/01-endpoints.png)
+
+`GET /auth/me` after logging in with **Authorize**; the bearer token is sent automatically:
+
+![Authenticated request to /auth/me](docs/screenshots/02-auth-me.png)
+
+Transactions for one account, filtered by date and paginated, with exact decimal amounts:
+
+![Transaction list response](docs/screenshots/03-transactions.png)
+
+Net-worth snapshots computed from the transactions above:
+
+![Snapshot list response](docs/screenshots/04-snapshots.png)
+
 ## Authentication
 
 | Method | Path | Auth | Description |
