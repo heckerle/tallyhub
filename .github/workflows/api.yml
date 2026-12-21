@@ -1,0 +1,59 @@
+name: API
+
+on:
+  pull_request:
+    paths:
+      - "services/api/**"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/api/**"
+      - ".github/workflows/api.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tallyhub
+          POSTGRES_PASSWORD: tallyhub
+          POSTGRES_DB: tallyhub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tallyhub"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://tallyhub:tallyhub@localhost:5432/tallyhub
+
+    defaults:
+      run:
+        working-directory: services/api
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/api/pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check . && ruff format --check .
+
+      - name: Migrations apply cleanly
+        run: alembic upgrade head
+
+      - name: Test
+        run: pytest -v
