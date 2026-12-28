@@ -1,0 +1,10 @@
+# Allowlist: nothing enters the build context (or the image) unless named here.
+*
+!pyproject.toml
+!alembic.ini
+!start.sh
+!app/
+!migrations/
+**/__pycache__/
+**/*.pyc
+**/.env*
