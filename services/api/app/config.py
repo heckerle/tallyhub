@@ -6,13 +6,15 @@ from pathlib import Path
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+# The repo root locally. Container images hold only the service, so the path is shallower there
+# and indexing parents[3] directly would raise IndexError.
+SEARCH_DIRS = Path(__file__).resolve().parents[:4]
 
 
 class Settings(BaseSettings):
     # The shared .env lives at the repo root (next to docker-compose.yml), so commands run
     # from services/api still pick it up. Real environment variables always take precedence.
-    model_config = SettingsConfigDict(env_file=(REPO_ROOT / ".env", ".env"), extra="ignore")
+    model_config = SettingsConfigDict(env_file=(SEARCH_DIRS[-1] / ".env", ".env"), extra="ignore")
 
     app_name: str = "TallyHub API"
     environment: str = "local"
