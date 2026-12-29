@@ -2,9 +2,38 @@
 
 Terraform for running TallyHub on AWS, in `us-east-2`.
 
+```mermaid
+flowchart LR
+    client["Client"]
+
+    subgraph aws["AWS us-east-2"]
+        subgraph vpc["VPC"]
+            subgraph public["Public subnets"]
+                alb["Load balancer<br/>HTTPS"]
+                api["API container<br/>ECS Fargate"]
+            end
+            subgraph private["Private subnets"]
+                db[("RDS Postgres 17")]
+            end
+        end
+        ecr["ECR<br/>API images"]
+        secrets["Secrets Manager<br/>database URL · JWT key"]
+        budget["Budget<br/>$10/month alerts"]
+    end
+
+    client -- HTTPS --> alb
+    alb -- "port 8000" --> api
+    api -- "port 5432, TLS" --> db
+    ecr -. "image at startup" .-> api
+    secrets -. "injected at startup" .-> api
+```
+
+![GET /accounts answered by the API running on AWS](docs/live-api.png)
+
 | Folder | What it manages | Lifetime |
 |---|---|---|
-| `bootstrap/` | Account-level resources: the monthly budget with its email alerts, and the S3 bucket for Terraform state | Stays up |
+| `bootstrap/` | Account-level resources: the monthly budget with its email alerts, the S3 bucket for Terraform state and the API image repository | Stays up |
+| `app/` | Network, database, secrets and the API service ([ADR 0005](../../docs/decisions/0005-aws-hosting.md)) | Torn down when not in use |
 
 ## Apply the bootstrap configuration
 
@@ -20,6 +49,39 @@ terraform apply
 ```
 
 AWS emails a verification link to a new alert address. Alerts are sent only after it is confirmed.
+
+## Run the app stack
+
+Costs roughly $0.07 an hour while it is up. Apply `bootstrap/` first, because it creates the image
+repository.
+
+```bash
+# Build and push an image, tagged with the commit it was built from (from the repo root)
+REPO=$(aws ecr describe-repositories --repository-names tallyhub-api \
+  --query 'repositories[0].repositoryUri' --output text)
+TAG=$(git rev-parse --short HEAD)
+aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%/*}
+docker build --platform linux/amd64 -t $REPO:$TAG services/api
+docker push $REPO:$TAG
+
+# Create the stack. The API's address is printed as api_url
+cd infra/aws/app
+terraform init
+terraform apply -var image_tag=$TAG
+
+# Remove everything that costs money by the hour. This deletes the database and its data
+terraform destroy -var image_tag=$TAG
+```
+
+The container applies database migrations when it starts.
+
+### Troubleshooting
+
+- **`Unable to assume the service linked role`:** happens the first time an account uses ECS, while
+  AWS is still creating the role. Run `terraform apply` again.
+- **`The stub received bad data` from `docker login` on WSL:** the Windows credential store rejects
+  the ECR password. Set `DOCKER_CONFIG` to a private directory for that shell, and delete the
+  directory after pushing.
 
 ## Terraform state
 
