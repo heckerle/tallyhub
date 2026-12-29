@@ -1,0 +1,2 @@
+# LF everywhere: files edited on Windows must still run in Linux containers and CI.
+* text=auto eol=lf
