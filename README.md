@@ -9,7 +9,7 @@ the ones below it.
 | # | Layer | Folder | Status |
 |---|---|---|---|
 | 1 | REST API: FastAPI, Postgres, JWT login | [`services/api`](services/api/README.md) | Shipped |
-| 2 | AWS: Docker, Terraform, CI/CD to ECS Fargate | [`infra/aws`](infra/aws/README.md) | In progress |
+| 2 | AWS: Docker, Terraform, CI/CD to ECS Fargate | [`infra/aws`](infra/aws/README.md) | Shipped |
 | 3 | ERP integration on Azure | | Planned |
 | 4 | Kubernetes and observability | | Planned |
 | 5 | AI search with retrieval and evals | | Planned |
