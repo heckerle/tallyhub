@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform: state can contain secrets, and tfvars holds personal values.
+# .terraform.lock.hcl is committed on purpose, to pin provider versions.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
