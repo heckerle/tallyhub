@@ -5,6 +5,7 @@ Terraform for running TallyHub on AWS, in `us-east-2`.
 ```mermaid
 flowchart LR
     client["Client"]
+    actions["GitHub Actions<br/>test · build · deploy"]
 
     subgraph aws["AWS us-east-2"]
         subgraph vpc["VPC"]
@@ -24,6 +25,8 @@ flowchart LR
     client -- HTTPS --> alb
     alb -- "port 8000" --> api
     api -- "port 5432, TLS" --> db
+    actions -- "push image" --> ecr
+    actions -- "update service" --> api
     ecr -. "image at startup" .-> api
     secrets -. "injected at startup" .-> api
 ```
@@ -91,6 +94,8 @@ starts only if they pass. It builds the image, pushes it to ECR and runs [`deplo
 which updates the running service and waits for the rollout. ECS shifts traffic gradually and rolls
 back if health checks or error rates fail. If the app stack is torn down, the image is still pushed
 and the rollout is skipped.
+
+![Workflow run on main: the test job passes, then the deploy job](docs/pipeline.png)
 
 GitHub signs in with OIDC, so no AWS keys are stored. The role in `bootstrap/github.tf` accepts only
 this repository's `main` branch, and can only push API images and update this one service. Set its
