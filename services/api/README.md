@@ -193,7 +193,8 @@ and roll back every test's changes, so they never touch development data.
 
 CI ([`.github/workflows/api.yml`](../../.github/workflows/api.yml)) runs lint, the
 migrations against an empty Postgres 17 and the full test suite on every pull request
-that touches `services/api/`, and on every push to `main`.
+that touches `services/api/`, and on every push to `main`. After a push to `main` passes, it also
+[deploys to AWS](../../infra/aws/README.md#automatic-deploys).
 
 ## v2 list
 

@@ -83,6 +83,22 @@ The container applies database migrations when it starts.
   the ECR password. Set `DOCKER_CONFIG` to a private directory for that shell, and delete the
   directory after pushing.
 
+## Automatic deploys
+
+Every push to `main` that touches the API or its workflow runs
+[`api.yml`](../../.github/workflows/api.yml): lint, migrations and tests first, then a deploy job that
+starts only if they pass. It builds the image, pushes it to ECR and runs [`deploy.sh`](deploy.sh),
+which updates the running service and waits for the rollout. ECS shifts traffic gradually and rolls
+back if health checks or error rates fail. If the app stack is torn down, the image is still pushed
+and the rollout is skipped.
+
+GitHub signs in with OIDC, so no AWS keys are stored. The role in `bootstrap/github.tf` accepts only
+this repository's `main` branch, and can only push API images and update this one service. Set its
+ARN (`terraform output deploy_role_arn`) as the `AWS_DEPLOY_ROLE_ARN` repository variable.
+
+Infrastructure changes are still applied by hand with Terraform. Pass the most recently deployed
+image tag as `image_tag`, or the apply will put an older image back.
+
 ## Terraform state
 
 State lives in the versioned S3 bucket `tallyhub-tfstate-heckerle`, one key per folder, with
