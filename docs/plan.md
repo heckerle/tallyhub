@@ -22,8 +22,8 @@ Each layer builds on the ones before it.
 
 | # | Project | Start | Ship by | Weeks | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | REST API (FastAPI + Postgres) | Dec 14 | Dec 20, 2026 | 1 | In progress |
-| 2 | Ship it on AWS (Docker, Terraform, CI/CD) | Dec 21 | Jan 3, 2027 | 2 | Not started |
+| 1 | REST API (FastAPI + Postgres) | Dec 14 | Dec 20, 2026 | 1 | Shipped |
+| 2 | Ship it on AWS (Docker, Terraform, CI/CD) | Dec 21 | Jan 3, 2027 | 2 | In progress |
 | 3 | ERP integration on Azure | Jan 4 | Jan 17, 2027 | 2 | Not started |
 | 4 | Kubernetes + observability | Jan 18 | Jan 31, 2027 | 2 | Not started |
 | 5 | AI search app on the cloud (RAG) | Feb 1 | Feb 14, 2027 | 2 | Not started |

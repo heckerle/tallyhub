@@ -20,5 +20,17 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build: services/api
+    environment:
+      # Inside the Compose network the database host is the service name, not localhost.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-tallyhub}:${POSTGRES_PASSWORD:-tallyhub}@db:5432/${POSTGRES_DB:-tallyhub}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-insecure-key-change-me-0123456789}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
