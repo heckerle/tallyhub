@@ -57,3 +57,38 @@ jobs:
 
       - name: Test
         run: pytest -v
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency: deploy
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AWS_REGION: us-east-2
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sign in to the image registry
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, push and deploy
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/tallyhub-api:${{ github.sha }}-${{ github.run_attempt }}
+        run: |
+          docker build -t "$IMAGE" services/api
+          docker push "$IMAGE"
+          infra/aws/deploy.sh "$IMAGE"
