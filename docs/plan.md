@@ -23,7 +23,7 @@ Each layer builds on the ones before it.
 | # | Project | Start | Ship by | Weeks | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | REST API (FastAPI + Postgres) | Dec 14 | Dec 20, 2026 | 1 | Shipped |
-| 2 | Ship it on AWS (Docker, Terraform, CI/CD) | Dec 21 | Jan 3, 2027 | 2 | In progress |
+| 2 | Ship it on AWS (Docker, Terraform, CI/CD) | Dec 21 | Jan 3, 2027 | 2 | Shipped |
 | 3 | ERP integration on Azure | Jan 4 | Jan 17, 2027 | 2 | Not started |
 | 4 | Kubernetes + observability | Jan 18 | Jan 31, 2027 | 2 | Not started |
 | 5 | AI search app on the cloud (RAG) | Feb 1 | Feb 14, 2027 | 2 | Not started |
@@ -48,11 +48,11 @@ Each project lists its MVP, the main technologies, a done checklist and an optio
 - pytest.
 - Docker Compose for local Postgres.
 
-- [ ] CRUD endpoints for 3 resources, with validation
-- [ ] JWT login; users only see their own data
-- [ ] Database migrations checked into the repo
-- [ ] 10+ pytest tests passing
-- [ ] README with endpoint list and an example curl request
+- [x] CRUD endpoints for 3 resources, with validation
+- [x] JWT login; users only see their own data
+- [x] Database migrations checked into the repo
+- [x] 10+ pytest tests passing
+- [x] README with endpoint list and an example curl request
 
 **Stretch:** rate limiting; a CSV import endpoint.
 
@@ -73,12 +73,12 @@ Each project lists its MVP, the main technologies, a done checklist and an optio
 - GitHub OIDC to AWS, so there are no long-lived keys.
 - Cost controls.
 
-- [ ] Budget alert set on day one ($10 threshold)
-- [ ] Terraform remote state (S3 + lock)
-- [ ] Pipeline: test → build → push → deploy, with a failing test blocking the deploy
-- [ ] Public HTTPS URL serving the API
-- [ ] `terraform destroy` tears it all down cleanly
-- [ ] README with architecture diagram
+- [x] Budget alert set on day one ($10 threshold)
+- [x] Terraform remote state (S3 + lock)
+- [x] Pipeline: test → build → push → deploy, with a failing test blocking the deploy
+- [x] Public HTTPS URL serving the API
+- [x] `terraform destroy` tears it all down cleanly
+- [x] README with architecture diagram
 
 **Stretch:** separate staging and prod environments; blue/green deploy.
 
