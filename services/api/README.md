@@ -131,7 +131,17 @@ services/api/
 └── pyproject.toml     dependencies and tool settings (pytest, ruff)
 ```
 
-## Run it locally
+## Run it in Docker
+
+You need only Docker. This builds the image, starts Postgres, applies migrations and
+serves the API at http://localhost:8000/docs:
+
+```bash
+cp .env.example .env            # then change the password and JWT key
+docker compose up --build
+```
+
+## Develop it locally
 
 You need Python 3.12+ and Docker.
 
