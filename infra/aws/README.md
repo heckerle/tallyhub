@@ -4,7 +4,7 @@ Terraform for running TallyHub on AWS, in `us-east-2`.
 
 | Folder | What it manages | Lifetime |
 |---|---|---|
-| `bootstrap/` | Account-level resources: the monthly budget and its email alerts | Stays up |
+| `bootstrap/` | Account-level resources: the monthly budget with its email alerts, and the S3 bucket for Terraform state | Stays up |
 
 ## Apply the bootstrap configuration
 
@@ -20,3 +20,12 @@ terraform apply
 ```
 
 AWS emails a verification link to a new alert address. Alerts are sent only after it is confirmed.
+
+## Terraform state
+
+State lives in the versioned S3 bucket `tallyhub-tfstate-heckerle`, one key per folder, with
+S3 lockfiles preventing concurrent runs. The bucket has `prevent_destroy` set.
+
+The bootstrap configuration creates the bucket that stores its own state. To set it up in a new
+account, choose a new bucket name in `state.tf` and `backend.tf`, apply once with `backend.tf`
+moved out of the folder, then restore it and run `terraform init -migrate-state`.
