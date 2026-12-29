@@ -4,7 +4,8 @@ Terraform for running TallyHub on AWS, in `us-east-2`.
 
 | Folder | What it manages | Lifetime |
 |---|---|---|
-| `bootstrap/` | Account-level resources: the monthly budget with its email alerts, and the S3 bucket for Terraform state | Stays up |
+| `bootstrap/` | Account-level resources: the monthly budget with its email alerts, the S3 bucket for Terraform state and the API image repository | Stays up |
+| `app/` | Network, database, secrets and the API service ([ADR 0005](../../docs/decisions/0005-aws-hosting.md)) | Torn down when not in use |
 
 ## Apply the bootstrap configuration
 
